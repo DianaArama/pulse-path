@@ -104,7 +104,7 @@ describe('PP0009 persistence scope and environment', () => {
       expect(Object.keys(response.body.paths)).toEqual([]);
 
       const appModule = await readFile(
-        resolve(process.cwd(), 'src/app.module.ts'),
+        resolve(process.cwd(), 'backend/src/app.module.ts'),
         'utf8',
       );
       expect(appModule).not.toMatch(/controllers\s*:/i);
@@ -113,12 +113,14 @@ describe('PP0009 persistence scope and environment', () => {
       );
 
       const schema = await readFile(
-        resolve(process.cwd(), 'prisma/schema.prisma'),
+        resolve(process.cwd(), 'backend/prisma/schema.prisma'),
         'utf8',
       );
       expect(schema).not.toMatch(
-        /password|credential|refresh.?token|AuditEvent|AuditLog|Wearable|Device|Habit|Observation|Correction|CoachResponse/i,
+        /AuditEvent|AuditLog|Wearable|Device|Habit|Observation|Correction|CoachResponse/i,
       );
+      expect(schema).toMatch(/model\s+Credential\b/);
+      expect(schema).toMatch(/model\s+AuthSession\b/);
     } finally {
       await app.close();
     }

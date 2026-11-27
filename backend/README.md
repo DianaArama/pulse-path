@@ -17,13 +17,27 @@ Copy `backend/.env.example` to `backend/.env` if local overrides are needed. Con
 Run from the repository root:
 
 ```powershell
-npm run start:dev --workspace @pulse-path/backend
-npm run typecheck --workspace @pulse-path/backend
-npm run lint --workspace @pulse-path/backend
-npm test --workspace @pulse-path/backend
-npm run test:e2e --workspace @pulse-path/backend
-npm run build --workspace @pulse-path/backend
-npm run openapi:check --workspace @pulse-path/backend
+npm run backend:start:dev
+npm run backend:typecheck
+npm run backend:lint
+npm run backend:test
+npm run backend:test:e2e
+npm run backend:build
+npm run backend:openapi:check
+```
+
+## PostgreSQL integration tests
+
+All database-backed tests, including future and ongoing integration tests, use the dedicated local `pulsepath_test` database on the local PostgreSQL instance. Set `PULSEPATH_TEST_DATABASE_URL` to that database for the test process; the authentication persistence tests reject any database URL whose database name is not `pulsepath_test`.
+
+The integration suite recreates the `public` schema in `pulsepath_test` while applying migrations. Keep only disposable synthetic test data there. Never point `PULSEPATH_TEST_DATABASE_URL` at a development, shared, or production database. Do not create a separate test database for another database-backed test suite; use this same isolated database and coordinate schema setup within its tests.
+
+Example PowerShell invocation (use the local test database credentials configured on your machine):
+
+```powershell
+$env:PULSEPATH_TEST_DATABASE_URL = 'postgres://<user>:<password>@127.0.0.1:5432/pulsepath_test'
+npm run backend:test
+Remove-Item Env:PULSEPATH_TEST_DATABASE_URL
 ```
 
 Local Swagger UI is available at `http://127.0.0.1:3001/docs`; the OpenAPI JSON is at `http://127.0.0.1:3001/openapi.json`. `/api/v1` is the shared client API prefix. This foundation adds no product resource endpoints; the test-only controller and synthetic DTO are registered only in the local test module and do not ship in the production module.

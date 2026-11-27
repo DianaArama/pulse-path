@@ -626,7 +626,7 @@ describe('PP0009 PostgreSQL and Prisma persistence', () => {
   );
 
   it('IT-17 uses one shared schema and excludes PP0009 audit payload models', async () => {
-    const prismaDirectory = resolve(process.cwd(), 'prisma');
+    const prismaDirectory = resolve(process.cwd(), 'backend/prisma');
     const prismaEntries = await readdir(prismaDirectory, { withFileTypes: true });
     const schemaFiles = prismaEntries
       .filter((entry) => entry.isFile() && entry.name.endsWith('.prisma'))
